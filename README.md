@@ -1,3 +1,45 @@
+# Hyperbolic Knowledge Graph Embeddings — Matrix-Based Extensions
+
+This repository extends the original [HazyResearch/KGEmb](https://github.com/HazyResearch/KGEmb) research framework, introduced by Chami et al. (2020) in *Low-Dimensional Hyperbolic Knowledge Graph Embeddings*.
+
+## My Contributions
+
+- **MurH:** Implemented a hyperbolic embedding model using relation-specific diagonal matrix transformations in the tangent space.
+- **MurHFull:** Implemented a dense matrix variant enabling interactions across embedding dimensions.
+- Integrated both models into the existing training and evaluation framework.
+- Conducted link prediction experiments on the WN18RR benchmark dataset.
+
+## Experimental Results
+
+The following results were obtained on the WN18RR benchmark dataset:
+
+| Model | Rank | MRR | Hits@10 |
+|---|---:|---:|---:|
+| MurH | 500 | 0.469 | 0.562 |
+
+### Training Configuration
+
+| Parameter | Value |
+|---|---|
+| Dataset | WN18RR |
+| Embedding dimension (Rank) | 500 |
+| Optimizer | Adam |
+| Learning rate | 0.0005 |
+| Batch size | 500 |
+| Negative samples | 100 |
+| Maximum epochs | 120 |
+| Early stopping patience | 15 |
+| Curvature | Learnable relation-specific curvatures (`multi_c=True`) |
+| Numerical precision | Double (Float64) |
+
+## Implementation
+
+The main model implementations are available in [models/hyperbolic.py](models/hyperbolic.py).
+
+## Acknowledgments
+
+The original research framework, baseline models, and training infrastructure were developed by the authors of KGEmb. My contributions focus on the additional matrix-based hyperbolic embedding models and their experimental evaluation.
+
 # Hyperbolic Knowledge Graph Embedding 
 
 This code is the official PyTorch implementation of [Low-Dimensional Hyperbolic Knowledge Graph Embeddings](https://arxiv.org/abs/2005.00545) [6] as well as multiple state-of-the-art KG embedding models which can be trained for the link prediction task. A Tensorflow implementation is also available at: [https://github.com/tensorflow/neural-structured-learning/tree/master/research/kg_hyp_emb](https://github.com/tensorflow/neural-structured-learning/tree/master/research/kg_hyp_emb)
