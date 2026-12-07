@@ -8,7 +8,7 @@ from models.base import KGModel
 from utils.euclidean import givens_rotations, givens_reflection
 from utils.hyperbolic import mobius_add, expmap0, project, hyp_distance_multi_c
 
-HYP_MODELS = ["RotH", "RefH", "AttH"]
+HYP_MODELS = ["RotH", "RefH", "AttH", "MurH", "MurHFull"]
 
 
 class BaseH(KGModel):
@@ -103,3 +103,71 @@ class AttH(BaseH):
         rel = expmap0(rel, c)
         res = project(mobius_add(lhs, rel, c), c)
         return (res, c), self.bh(queries[:, 0])
+
+    
+class MurH(BaseH):
+    """Hyperbolic MurE-style model.
+
+    tail_query = M_r * log_0(head) 
+
+    Entity embeddings in this file are already stored as tangent vectors
+    at the origin (see module docstring), so self.entity(head) IS
+    log_0(head) already. The only work left is the per-relation diagonal
+    "Matrix" multiply, then a single exp_0 to land on the manifold.
+    """
+
+    def get_queries(self, queries):
+        # Calculate the curvature of each of the relations and apply a log(1 + e^(x)) smoothing function to it
+        c = F.softplus(self.c[queries[:, 1]])
+        # Get the embeddings of the relations
+        rel_mat = self.rel_diag(queries[:, 1])
+        # Get the head embeddings already in the tangent space
+        head = self.entity(queries[:, 0])
+        # Apply the multiplication and move it back to the hyperbolic space using exponential mapping
+        res = expmap0(rel_mat * head, c)
+        # Return the result
+        return (res, c), self.bh(queries[:, 0])
+    
+    
+    
+class MurHFull(BaseH):
+    """Hyperbolic MurE-style model with a full (dense) relation matrix.
+
+    tail_query = exp_0( M_r @ log_0(head) )
+
+    Unlike MurH, which uses a per-relation diagonal matrix (elementwise
+    multiply), this version learns a full rank x rank matrix per relation
+    and applies it via genuine matrix-vector multiplication.
+    """
+
+    def __init__(self, args):
+        super(MurHFull, self).__init__(args)
+        # Overwrite the diagonal matrix with a full rank matrix and flatten it
+        self.rel_diag = nn.Embedding(self.sizes[1], self.rank * self.rank)
+        # Initialize the relation matrix with an identity matrix plus some noise so it can learn and adapt better
+        identity = torch.eye(self.rank, dtype=self.data_type).reshape(1, self.rank * self.rank)
+        noise = self.init_size * torch.randn((self.sizes[1], self.rank * self.rank), dtype=self.data_type)
+        self.rel_diag.weight.data = identity + noise
+
+    def get_queries(self, queries):
+        c = F.softplus(self.c[queries[:, 1]])
+        # Look up each relation's flattened matrix and reshape it back into a proper (batch_size, rank, rank) matrix.
+        rel_mat = self.rel_diag(queries[:, 1]).view(-1, self.rank, self.rank)
+        head = self.entity(queries[:, 0])
+        # Apply torch batch matrix miltiplcation between the relation matrix and the head entities
+        # unsqueeze to add a new dimension for multiplication and then remove it again
+        transformed = torch.bmm(rel_mat, head.unsqueeze(-1)).squeeze(-1)
+        # Project to hyperbolic space
+        res = expmap0(transformed, c)
+        return (res, c), self.bh(queries[:, 0])
+    
+    
+    
+    class TestH(BaseH):
+        def get_queries(self, queries):
+            c = F.softplus(self.c[queries[:, 1]])
+            rel = self.rel_diag(queries[:, 1])
+            head = self.entity(queries[:, 0])
+            res = expmap0(head * rel, c)
+            projected_res = project(res, c)
+            return (projected_res, c), self.bh(queries[:, 0])

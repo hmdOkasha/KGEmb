@@ -87,7 +87,7 @@ def process_dataset(path):
       examples: Dictionary mapping splits to with Numpy array containing corresponding KG triples.
       filters: Dictionary containing filters for lhs and rhs predictions.
     """
-    ent2idx, rel2idx = get_idx(dataset_path)
+    ent2idx, rel2idx = get_idx(path)
     examples = {}
     splits = ["train", "valid", "test"]
     for split in splits:
