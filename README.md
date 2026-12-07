@@ -40,6 +40,14 @@ The main model implementations are available in [models/hyperbolic.py](models/hy
 
 The original research framework, baseline models, and training infrastructure were developed by the authors of KGEmb. My contributions focus on the additional matrix-based hyperbolic embedding models and their experimental evaluation.
 
+---
+
+# Original KGEmb Repository Documentation
+
+The following documentation is preserved from the original [HazyResearch/KGEmb](https://github.com/HazyResearch/KGEmb) repository.
+
+---
+
 # Hyperbolic Knowledge Graph Embedding 
 
 This code is the official PyTorch implementation of [Low-Dimensional Hyperbolic Knowledge Graph Embeddings](https://arxiv.org/abs/2005.00545) [6] as well as multiple state-of-the-art KG embedding models which can be trained for the link prediction task. A Tensorflow implementation is also available at: [https://github.com/tensorflow/neural-structured-learning/tree/master/research/kg_hyp_emb](https://github.com/tensorflow/neural-structured-learning/tree/master/research/kg_hyp_emb)
